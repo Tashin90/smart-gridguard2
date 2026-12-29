@@ -1,0 +1,130 @@
+# Smart GridGuard
+
+Smart GridGuard is a runnable industrial grid-operations dashboard MVP. It combines simulated multi-zone telemetry, a synthetic-data overload-risk model, explainable risk drivers, and operator-reviewed action scenarios. It is a **decision-support demo**, not a dispatch system: do not connect it to or operate a real grid.
+
+No grid, Honeywell, or other operational data integration is included. The backend generates deterministic seed telemetry and synthetic training/history data. The frontend continues with a clearly labeled local demo feed if the API is unavailable.
+
+## What’s included
+
+- Dark, responsive React + TypeScript dashboard with four zones, live measurements, load trends, anomaly markers, and asset health.
+- FastAPI REST API and a telemetry WebSocket (`/ws/telemetry`).
+- Startup-trained scikit-learn logistic regression model, 80/20 holdout metrics, and local `joblib` persistence.
+- Risk probability and level, deterministic normalized driver contributions, and three projected scenarios.
+- Synthetic historical/anomaly endpoints, overload injection, and accept/reject feedback controls.
+- Operator approval messaging and a local action log. Recommendations never execute grid actions.
+
+## Prerequisites
+
+- Python 3.10+ (Python 3.12 recommended)
+- Node.js 20+ and npm
+- Docker (optional, for the backend container)
+
+## Run locally
+
+### 1. Start the API
+
+```bash
+cd backend
+python -m venv .venv
+source .venv/bin/activate        # Windows PowerShell: .venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+```
+
+The API trains its synthetic model on first startup and saves it to `backend/data/gridguard_model.joblib` (ignored by Git). Open <http://localhost:8000/docs> for interactive API documentation.
+
+### 2. Start the dashboard
+
+In another terminal:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open <http://localhost:5173>. By default, the browser connects to `http://localhost:8000` and `ws://localhost:8000/ws/telemetry`. Set `VITE_API_URL` before starting/building the frontend to use another API origin, for example:
+
+```bash
+VITE_API_URL=https://api.example.test npm run build
+```
+
+The WebSocket URL is derived from this value. Configure the backend `CORS_ORIGINS` environment variable as a comma-separated list of allowed frontend origins when hosting outside localhost.
+
+## API overview
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| `GET` | `/api/health` | Health and evaluation metrics |
+| `GET` | `/api/telemetry` | Current simulated zone readings |
+| `WS` | `/ws/telemetry` | Broadcast simulated telemetry about every 2 seconds |
+| `GET` | `/api/prediction/{zone_id}` | Overload probability, risk level, normalized explanations |
+| `GET` | `/api/recommendation/{zone_id}` | Operator action and three outcome scenarios |
+| `POST` | `/api/feedback` | Record an accepted/rejected recommendation |
+| `GET` | `/api/feedback` | Read feedback recorded since API startup |
+| `GET` | `/api/history/{zone_id}?hours=12` | Synthetic historical series and anomaly flags |
+| `GET` | `/api/anomalies/{zone_id}` | Synthetic anomaly list |
+| `POST` | `/api/simulate/overload` | Inject a synthetic overload into a zone |
+| `GET` | `/api/model` | Model name, features, training description, metrics |
+
+Valid zone IDs: `north`, `east`, `south`, `west`.
+
+### Example requests
+
+```bash
+curl http://localhost:8000/api/prediction/east
+curl http://localhost:8000/api/recommendation/east
+curl -X POST http://localhost:8000/api/simulate/overload \
+  -H 'Content-Type: application/json' -d '{"zone_id":"east"}'
+curl -X POST http://localhost:8000/api/feedback \
+  -H 'Content-Type: application/json' \
+  -d '{"zone_id":"east","recommendation":"Review reserve dispatch","decision":"accepted"}'
+```
+
+## Tests and production build
+
+Backend tests:
+
+```bash
+cd backend
+python -m pytest -q
+```
+
+Frontend type-check and production bundle:
+
+```bash
+cd frontend
+npm run build
+```
+
+## Backend container
+
+From the repository root:
+
+```bash
+docker build -t smart-gridguard-api ./backend
+docker run --rm -p 8000:8000 \
+  -e CORS_ORIGINS=http://localhost:5173 \
+  smart-gridguard-api
+```
+
+For persistent model reuse across container restarts, mount a volume at `/app/data`:
+
+```bash
+docker run --rm -p 8000:8000 -v gridguard-model:/app/data \
+  -e CORS_ORIGINS=http://localhost:5173 smart-gridguard-api
+```
+
+For a frontend deployment, run `npm run build` in `frontend/` and serve the generated `frontend/dist/` directory with any static web server. Set `VITE_API_URL` at build time to the publicly reachable API URL and set the API's `CORS_ORIGINS` to the frontend origin. The API binds to port 8000 in its container.
+
+### Deploy the frontend to Vercel
+
+Import this repository into Vercel and set the project **Root Directory** to `frontend`. The included `frontend/vercel.json` configures the Vite build, static output, SPA route fallback, and baseline browser security headers. Vercel builds with `npm run build` and serves `dist/`.
+
+Without `VITE_API_URL`, the production site deliberately runs in labeled synthetic demo mode. To connect it to a separately hosted API, add `VITE_API_URL` as a Vercel project environment variable (for example, `https://api.example.com`) and redeploy; configure that API's `CORS_ORIGINS` for the deployed Vercel domain. A public frontend deployment does not host the FastAPI backend, and this demo is not approved for live-grid operation.
+
+## Model, explainability, and limitations
+
+The API creates 6,000 synthetic labeled samples per model training, evaluates on a stratified 20% holdout, and reports accuracy and ROC AUC from that split. If `backend/data/gridguard_model.joblib` exists, the API loads that persisted model and its metrics instead of retraining. These metrics describe only the generated dataset and **are not evidence of field performance**.
+
+The explanation bars are deterministic normalized engineering-feature pressure scores, not SHAP values or causal attribution. Historical traces/anomalies and recommendations are also simulated. Validate all outputs and operating procedures with qualified personnel before any real-world use. The MVP has no authentication, durable feedback store, real-time grid integration, or safety interlocks.
