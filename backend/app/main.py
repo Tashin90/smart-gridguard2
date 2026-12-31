@@ -1,9 +1,15 @@
 from __future__ import annotations
 
 import asyncio
+import itertools
+import logging
 import math
 import os
 import random
+import secrets
+import time
+import uuid
+from collections import defaultdict, deque
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -11,9 +17,9 @@ from typing import Any
 
 import joblib
 import numpy as np
-from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
+from fastapi import Depends, FastAPI, HTTPException, Query, Request, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score, roc_auc_score
 from sklearn.model_selection import train_test_split
@@ -21,9 +27,32 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 FEATURES = ["load_pct", "voltage_deviation", "frequency_deviation", "temperature_c", "power_factor_deficit"]
+APP_VERSION = "0.2.0"
+ENVIRONMENT = os.getenv("GRIDGUARD_ENV", "development").strip().lower() or "development"
 MODEL_PATH = Path(os.getenv("GRIDGUARD_MODEL_PATH", Path(__file__).parent.parent / "data" / "gridguard_model.joblib"))
+STARTED_AT = time.monotonic()
+MAX_FEEDBACK_ENTRIES = 1000
+
+logging.basicConfig(
+    level=os.getenv("LOG_LEVEL", "INFO").upper(),
+    format="%(asctime)s %(levelname)s %(name)s %(message)s",
+)
+logger = logging.getLogger("gridguard")
 random.seed(24)
 np.random.seed(24)
+
+
+def _env_int(name: str, default: int, minimum: int = 1) -> int:
+    try:
+        return max(minimum, int(os.getenv(name, str(default))))
+    except ValueError:
+        logger.warning("Invalid integer for %s; using default %s", name, default)
+        return default
+
+
+def _cors_origins() -> list[str]:
+    raw = os.getenv("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173")
+    return [origin.strip() for origin in raw.split(",") if origin.strip()]
 
 ZONES: dict[str, dict[str, Any]] = {
     "north": {"id": "north", "name": "North Hub", "substation": "N-04", "load_pct": 68.2, "voltage": 231.6, "frequency": 50.01, "temperature_c": 54.8, "power_factor": 0.96, "status": "online"},
@@ -32,6 +61,8 @@ ZONES: dict[str, dict[str, Any]] = {
     "west": {"id": "west", "name": "West Storage", "substation": "W-03", "load_pct": 74.1, "voltage": 229.4, "frequency": 49.99, "temperature_c": 61.3, "power_factor": 0.94, "status": "maintenance"},
 }
 FEEDBACK: list[dict[str, Any]] = []
+_FEEDBACK_IDS = itertools.count(1)
+_RATE_LIMIT_STATE: dict[str, deque[float]] = defaultdict(deque)
 MODEL: Any = None
 MODEL_METRICS: dict[str, float] = {}
 
@@ -82,11 +113,16 @@ def _load_model() -> None:
         try:
             saved = joblib.load(MODEL_PATH)
             MODEL, MODEL_METRICS = saved["model"], saved["metrics"]
+            logger.info("Loaded persisted model from %s", MODEL_PATH)
             return
-        except (KeyError, OSError, ValueError):
-            pass
+        except Exception:  # corrupt/incompatible artifact: retrain instead of crashing
+            logger.exception("Persisted model at %s could not be loaded; retraining", MODEL_PATH)
     MODEL, MODEL_METRICS = _train_model()
-    joblib.dump({"model": MODEL, "metrics": MODEL_METRICS}, MODEL_PATH)
+    # Write atomically so a crash mid-save cannot leave a corrupt artifact.
+    tmp_path = MODEL_PATH.with_suffix(MODEL_PATH.suffix + ".tmp")
+    joblib.dump({"model": MODEL, "metrics": MODEL_METRICS}, tmp_path)
+    tmp_path.replace(MODEL_PATH)
+    logger.info("Trained synthetic model; metrics=%s", MODEL_METRICS)
 
 
 def _risk_level(probability: float) -> str:
@@ -117,7 +153,7 @@ def _explain(zone: dict[str, Any]) -> list[dict[str, Any]]:
     total = sum(pressure) or 1.0
     return [
         {"feature": name, "key": key, "contribution_pct": round(value / total * 100, 1), "direction": "increases risk"}
-        for value, (name, key) in sorted(zip(pressure, labels), reverse=True)
+        for value, (name, key) in sorted(zip(pressure, labels, strict=True), reverse=True)
     ]
 
 
@@ -192,23 +228,32 @@ def _tick() -> None:
 
 
 class FeedbackInput(BaseModel):
-    zone_id: str
-    recommendation: str
+    zone_id: str = Field(min_length=1, max_length=32, pattern=r"^[a-z0-9_-]+$")
+    recommendation: str = Field(min_length=1, max_length=500)
     decision: str = Field(pattern="^(accepted|rejected)$")
-    note: str | None = None
+    note: str | None = Field(default=None, max_length=1000)
+
+    @field_validator("recommendation", "note", mode="before")
+    @classmethod
+    def _strip_text(cls, value: Any) -> Any:
+        return value.strip() if isinstance(value, str) else value
 
 
 class OverloadInput(BaseModel):
-    zone_id: str
+    zone_id: str = Field(min_length=1, max_length=32, pattern=r"^[a-z0-9_-]+$")
 
 
 class ConnectionManager:
     def __init__(self) -> None:
         self.connections: list[WebSocket] = []
 
-    async def connect(self, websocket: WebSocket) -> None:
+    async def connect(self, websocket: WebSocket) -> bool:
+        if len(self.connections) >= _env_int("GRIDGUARD_MAX_WEBSOCKETS", 100):
+            await websocket.close(code=1013)  # try again later
+            return False
         await websocket.accept()
         self.connections.append(websocket)
+        return True
 
     def disconnect(self, websocket: WebSocket) -> None:
         if websocket in self.connections:
@@ -227,6 +272,8 @@ manager = ConnectionManager()
 
 @asynccontextmanager
 async def lifespan(application: FastAPI):
+    if ENVIRONMENT == "production" and not os.getenv("GRIDGUARD_API_KEY"):
+        logger.warning("GRIDGUARD_API_KEY is not set; mutating endpoints are unauthenticated")
     _load_model()
     application.state.telemetry_task = asyncio.create_task(_telemetry_loop())
     try:
@@ -241,17 +288,73 @@ async def lifespan(application: FastAPI):
 
 app = FastAPI(
     title="Smart GridGuard API",
-    version="0.1.0",
+    version=APP_VERSION,
     description="Synthetic grid telemetry, risk forecasting, and operator decision support.",
     lifespan=lifespan,
+    docs_url=None if ENVIRONMENT == "production" else "/docs",
+    redoc_url=None if ENVIRONMENT == "production" else "/redoc",
 )
+_CORS_ORIGINS = _cors_origins()
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=os.getenv("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(","),
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=_CORS_ORIGINS,
+    # Credentialed CORS must never be combined with a wildcard origin.
+    allow_credentials="*" not in _CORS_ORIGINS,
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Content-Type", "X-API-Key", "X-Request-ID"],
 )
+
+
+@app.middleware("http")
+async def security_headers_and_logging(request: Request, call_next):
+    request_id = request.headers.get("x-request-id") or uuid.uuid4().hex
+    started = time.monotonic()
+    response = await call_next(request)
+    response.headers["X-Request-ID"] = request_id
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+    if request.url.path.startswith("/api/"):
+        response.headers["Cache-Control"] = "no-store"
+    logger.info(
+        "%s %s -> %s in %.1fms request_id=%s",
+        request.method, request.url.path, response.status_code,
+        (time.monotonic() - started) * 1000, request_id,
+    )
+    return response
+
+
+def require_api_key(request: Request) -> None:
+    """Require X-API-Key on mutating endpoints when GRIDGUARD_API_KEY is set.
+
+    Unset (the demo default) keeps the API open for local evaluation; set it
+    for any shared/hosted deployment.
+    """
+    expected = os.getenv("GRIDGUARD_API_KEY")
+    if expected and not secrets.compare_digest(request.headers.get("x-api-key", ""), expected):
+        raise HTTPException(status_code=401, detail="Missing or invalid X-API-Key header")
+
+
+def rate_limit(request: Request) -> None:
+    """Small in-process fixed-window limiter for mutating endpoints.
+
+    Suitable for a single instance; use a gateway/Redis limiter when scaling
+    to multiple replicas.
+    """
+    limit = _env_int("GRIDGUARD_RATE_LIMIT_PER_MINUTE", 60)
+    client = request.client.host if request.client else "unknown"
+    key = f"{client}:{request.url.path}"
+    now = time.monotonic()
+    window = _RATE_LIMIT_STATE[key]
+    while window and now - window[0] >= 60:
+        window.popleft()
+    if len(window) >= limit:
+        raise HTTPException(status_code=429, detail="Rate limit exceeded; retry in a minute")
+    window.append(now)
+
+
+_MUTATING = [Depends(require_api_key), Depends(rate_limit)]
 
 
 async def _telemetry_loop() -> None:
@@ -262,8 +365,16 @@ async def _telemetry_loop() -> None:
 
 
 @app.get("/api/health")
+@app.get("/healthz", include_in_schema=False)
 def health() -> dict[str, Any]:
-    return {"status": "ok", "model_loaded": MODEL is not None, "model_metrics": MODEL_METRICS}
+    return {
+        "status": "ok",
+        "version": APP_VERSION,
+        "environment": ENVIRONMENT,
+        "uptime_seconds": round(time.monotonic() - STARTED_AT, 1),
+        "model_loaded": MODEL is not None,
+        "model_metrics": MODEL_METRICS,
+    }
 
 
 @app.get("/api/telemetry")
@@ -273,7 +384,8 @@ def telemetry() -> dict[str, Any]:
 
 @app.websocket("/ws/telemetry")
 async def telemetry_socket(websocket: WebSocket) -> None:
-    await manager.connect(websocket)
+    if not await manager.connect(websocket):
+        return
     await websocket.send_json({"type": "telemetry", "timestamp": datetime.now(timezone.utc).isoformat(), "zones": list(ZONES.values())})
     try:
         while True:
@@ -300,13 +412,14 @@ def recommendation(zone_id: str) -> dict[str, Any]:
     return _recommendation(zone, _prediction(zone))
 
 
-@app.post("/api/feedback", status_code=201)
+@app.post("/api/feedback", status_code=201, dependencies=_MUTATING)
 def submit_feedback(feedback: FeedbackInput) -> dict[str, Any]:
     _get_zone(feedback.zone_id)
     entry = feedback.model_dump()
-    entry["id"] = len(FEEDBACK) + 1
+    entry["id"] = next(_FEEDBACK_IDS)
     entry["timestamp"] = datetime.now(timezone.utc).isoformat()
     FEEDBACK.append(entry)
+    del FEEDBACK[:-MAX_FEEDBACK_ENTRIES]  # bounded in-memory store
     return {"status": "recorded", "feedback": entry}
 
 
@@ -316,9 +429,7 @@ def feedback_history() -> dict[str, Any]:
 
 
 @app.get("/api/history/{zone_id}")
-def historical_data(zone_id: str, hours: int = 12) -> dict[str, Any]:
-    if hours < 1 or hours > 168:
-        raise HTTPException(status_code=422, detail="hours must be between 1 and 168")
+def historical_data(zone_id: str, hours: int = Query(default=12, ge=1, le=168)) -> dict[str, Any]:
     return _historical(_get_zone(zone_id), hours)
 
 
@@ -328,7 +439,7 @@ def anomalies(zone_id: str) -> dict[str, Any]:
     return {"zone_id": zone_id, "count": history["anomaly_count"], "anomalies": history["anomalies"]}
 
 
-@app.post("/api/simulate/overload")
+@app.post("/api/simulate/overload", dependencies=_MUTATING)
 def inject_overload(request: OverloadInput) -> dict[str, Any]:
     zone = _get_zone(request.zone_id)
     zone["load_pct"] = min(110, round(zone["load_pct"] + 14, 1))
