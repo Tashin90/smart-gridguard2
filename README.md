@@ -186,6 +186,10 @@ Import this repository into Vercel and set the project **Root Directory** to `fr
 
 Without `VITE_API_URL`, the production site deliberately runs in labeled synthetic demo mode. To connect it to a separately hosted API, add `VITE_API_URL` as a Vercel project environment variable (for example, `https://api.example.com`) and redeploy; configure that API's `CORS_ORIGINS` for the deployed Vercel domain. A public frontend deployment does not host the FastAPI backend, and this demo is not approved for live-grid operation.
 
+### Deploy the full stack (Render Blueprint)
+
+The root `render.yaml` Blueprint deploys the FastAPI backend (free Python web service, `/healthz` health check) and the dashboard (static site) together. See [DEPLOYMENT.md](DEPLOYMENT.md) for step-by-step Render instructions, the Railway + Vercel alternative, and the environment variables each part needs.
+
 ## Model, explainability, and limitations
 
 The API creates 6,000 synthetic labeled samples per model training, evaluates on a stratified 20% holdout, and reports accuracy and ROC AUC from that split. If `backend/data/gridguard_model.joblib` exists, the API loads that persisted model and its metrics instead of retraining. These metrics describe only the generated dataset and **are not evidence of field performance**.

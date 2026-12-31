@@ -1,0 +1,55 @@
+# Render Blueprint for Smart GridGuard (free-tier friendly).
+# Deploy: Render Dashboard -> New -> Blueprint -> select this repository.
+# See DEPLOYMENT.md for the full step-by-step guide, including the two
+# environment variables you must fill in after the first deploy
+# (VITE_API_URL on the web service, CORS_ORIGINS on the API service).
+services:
+  # FastAPI backend
+  - type: web
+    name: smart-gridguard-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.7"
+      - key: GRIDGUARD_ENV
+        value: production
+      - key: LOG_LEVEL
+        value: INFO
+      # Set this to the deployed frontend origin, e.g.
+      # https://smart-gridguard-web.onrender.com
+      # (no trailing slash). Render prompts for it on first deploy;
+      # if you do not know the frontend URL yet, deploy once, then
+      # update this value and redeploy the API.
+      - key: CORS_ORIGINS
+        sync: false
+      # Optional. Leave blank for the public demo: the bundled dashboard
+      # does not send an X-API-Key header, so setting this would block
+      # its POST actions. Only set it for API-only deployments.
+      - key: GRIDGUARD_API_KEY
+        sync: false
+
+  # React + Vite dashboard (static site)
+  - type: web
+    name: smart-gridguard-web
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./dist
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      # Build-time variable: the public API origin, e.g.
+      # https://smart-gridguard-api.onrender.com (no trailing slash).
+      # The WebSocket URL is derived from it automatically.
+      # Changing it requires a redeploy/rebuild of this service.
+      - key: VITE_API_URL
+        sync: false
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
