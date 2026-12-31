@@ -1,4 +1,7 @@
 # Python
+.ruff_cache/
+htmlcov/
+.coverage
 __pycache__/
 *.py[cod]
 .venv/
@@ -15,3 +18,7 @@ dist/
 .env
 .env.*
 !.env.example
+
+# Logs / OS
+*.log
+.DS_Store
