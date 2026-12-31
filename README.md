@@ -13,6 +13,20 @@ No grid, Honeywell, or other operational data integration is included. The backe
 - Synthetic historical/anomaly endpoints, overload injection, and accept/reject feedback controls.
 - Operator approval messaging and a local action log. Recommendations never execute grid actions.
 
+## Architecture
+
+```mermaid
+flowchart LR
+    Browser["React + TypeScript dashboard<br/>(Vite, Recharts)"] -->|"REST /api/*"| API["FastAPI service"]
+    Browser -->|"WebSocket /ws/telemetry"| API
+    API --> Model["scikit-learn logistic regression<br/>(synthetic training data)"]
+    API --> Sim["In-memory zone simulator<br/>+ bounded feedback log"]
+    Model -.-> Artifact[("joblib artifact<br/>backend/data/")]
+```
+
+The dashboard falls back to a clearly labeled local demo feed when no API is
+configured or reachable, so the UI can be evaluated on static hosting alone.
+
 ## Prerequisites
 
 - Python 3.10+ (Python 3.12 recommended)
@@ -27,7 +41,7 @@ No grid, Honeywell, or other operational data integration is included. The backe
 cd backend
 python -m venv .venv
 source .venv/bin/activate        # Windows PowerShell: .venv\Scripts\Activate.ps1
-pip install -r requirements.txt
+pip install -r requirements-dev.txt  # runtime + test/lint tools
 uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
@@ -83,12 +97,23 @@ curl -X POST http://localhost:8000/api/feedback \
 
 ## Tests and production build
 
-Backend tests:
+Backend lint and tests:
 
 ```bash
 cd backend
+ruff check app tests
 python -m pytest -q
 ```
+
+Frontend type-check:
+
+```bash
+cd frontend
+npm run typecheck
+```
+
+GitHub Actions (`.github/workflows/ci.yml`) runs the backend lint/tests and the
+frontend type-check/production build on every push to `main` and every pull request.
 
 Frontend type-check and production bundle:
 
@@ -96,6 +121,44 @@ Frontend type-check and production bundle:
 cd frontend
 npm run build
 ```
+
+## Configuration
+
+Backend environment variables (see `backend/.env.example`):
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `CORS_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` | Comma-separated allowed frontend origins |
+| `GRIDGUARD_ENV` | `development` | `production` disables `/docs` and `/redoc` |
+| `GRIDGUARD_API_KEY` | unset | When set, `POST` endpoints require the `X-API-Key` header |
+| `GRIDGUARD_RATE_LIMIT_PER_MINUTE` | `60` | Per-IP limit on mutating endpoints |
+| `GRIDGUARD_MAX_WEBSOCKETS` | `100` | Simultaneous telemetry WebSocket cap |
+| `GRIDGUARD_MODEL_PATH` | `backend/data/gridguard_model.joblib` | Persisted model artifact location |
+| `LOG_LEVEL` | `INFO` | Application log level |
+
+Frontend: `VITE_API_URL` (build-time, see `frontend/.env.example`) sets the API origin.
+
+## Security notes
+
+- Responses carry `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`,
+  `Permissions-Policy`, a per-request `X-Request-ID`, and `Cache-Control: no-store`
+  on API routes; requests are logged with method, path, status, and duration.
+- Mutating endpoints are rate-limited and can require an API key
+  (`GRIDGUARD_API_KEY`). The bundled dashboard does not send a key, so enable it
+  only behind a client/proxy that injects `X-API-Key`, or for API-only use.
+- Credentialed CORS is automatically disabled if `CORS_ORIGINS` contains `*`.
+- The rate limiter and feedback store are in-process: run a single API replica,
+  or move them to a gateway/Redis/database before scaling out.
+
+## Run the full stack with Docker Compose
+
+```bash
+docker compose up --build
+```
+
+Dashboard: <http://localhost:8080> · API: <http://localhost:8000/api/health>.
+The API container runs as a non-root user with a `/healthz` healthcheck, and the
+model artifact persists in the `gridguard-model` volume.
 
 ## Backend container
 
@@ -127,4 +190,4 @@ Without `VITE_API_URL`, the production site deliberately runs in labeled synthet
 
 The API creates 6,000 synthetic labeled samples per model training, evaluates on a stratified 20% holdout, and reports accuracy and ROC AUC from that split. If `backend/data/gridguard_model.joblib` exists, the API loads that persisted model and its metrics instead of retraining. These metrics describe only the generated dataset and **are not evidence of field performance**.
 
-The explanation bars are deterministic normalized engineering-feature pressure scores, not SHAP values or causal attribution. Historical traces/anomalies and recommendations are also simulated. Validate all outputs and operating procedures with qualified personnel before any real-world use. The MVP has no authentication, durable feedback store, real-time grid integration, or safety interlocks.
+The explanation bars are deterministic normalized engineering-feature pressure scores, not SHAP values or causal attribution. Historical traces/anomalies and recommendations are also simulated. Validate all outputs and operating procedures with qualified personnel before any real-world use. Authentication is limited to the optional shared API key above; there is no user account system, durable feedback store, real-time grid integration, or safety interlocks.
