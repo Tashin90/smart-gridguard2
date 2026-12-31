@@ -4,6 +4,40 @@ Smart GridGuard is a runnable industrial grid-operations dashboard MVP. It combi
 
 No grid, Honeywell, or other operational data integration is included. The backend generates deterministic seed telemetry and synthetic training/history data. The frontend continues with a clearly labeled local demo feed if the API is unavailable.
 
+## Live demo
+
+- **Dashboard:** <https://smart-gridguard-web.onrender.com/>
+- **API:** <https://smart-gridguard-api.onrender.com>
+- **Health check:** <https://smart-gridguard-api.onrender.com/healthz>
+
+Hosted free on Render, so the API may take about a minute to wake up on the
+first request after inactivity; the dashboard then switches from its labeled
+demo feed to live telemetry.
+
+![Animated demo: East Industrial load rising, overload risk turning critical, and the recommended redispatch scenario](docs/demo.svg)
+
+*How a run unfolds: simulated telemetry streams in, the ML model raises the
+overload risk for East Industrial, an alert fires, and the dashboard compares
+operator scenarios — the operator accepts or rejects, nothing auto-executes.*
+
+## How it works
+
+1. **Simulated telemetry** — the backend simulates four zones (North Hub,
+   East Industrial, South Feeder, West Storage) with load, voltage, frequency,
+   transformer temperature, and power factor, broadcast over a WebSocket
+   (`/ws/telemetry`) about every 2 seconds.
+2. **ML overload-risk prediction** — a scikit-learn logistic-regression model
+   trained on 6,000 synthetic samples returns an overload probability, a risk
+   level (low → critical), and explainable driver contributions per zone.
+3. **Live dashboard** — the React dashboard shows zone cards, load trends,
+   anomaly markers, asset health, and the selected zone's risk drivers.
+4. **Operator scenarios** — for the selected zone the API projects three
+   outcomes (do nothing, recommended action, alternative action) with
+   stabilization time, avoided overload (MW), and projected peak load.
+5. **Operator feedback** — the operator accepts or rejects the recommendation;
+   the decision is recorded via `POST /api/feedback`. Recommendations are
+   decision support only and never execute grid actions.
+
 ## What’s included
 
 - Dark, responsive React + TypeScript dashboard with four zones, live measurements, load trends, anomaly markers, and asset health.
@@ -26,6 +60,8 @@ flowchart LR
 
 The dashboard falls back to a clearly labeled local demo feed when no API is
 configured or reachable, so the UI can be evaluated on static hosting alone.
+
+![Architecture diagram: simulated telemetry flows through the FastAPI backend and ML risk model to the React dashboard and operator review, with feedback recorded via the API](docs/architecture.svg)
 
 ## Prerequisites
 
