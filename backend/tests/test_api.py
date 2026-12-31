@@ -67,3 +67,54 @@ def test_websocket_starts_with_zone_snapshot():
             message = websocket.receive_json()
             assert message["type"] == "telemetry"
             assert {zone["id"] for zone in message["zones"]} == {"north", "east", "south", "west"}
+
+
+def test_security_headers_request_id_and_health_metadata():
+    with TestClient(app) as client:
+        response = client.get("/api/health")
+        assert response.status_code == 200
+        assert response.headers["x-content-type-options"] == "nosniff"
+        assert response.headers["x-frame-options"] == "DENY"
+        assert response.headers["cache-control"] == "no-store"
+        assert response.headers["x-request-id"]
+        body = response.json()
+        assert body["version"]
+        assert body["environment"]
+        assert client.get("/healthz").status_code == 200
+
+
+def test_input_validation_rejects_blank_and_oversized_fields():
+    with TestClient(app) as client:
+        blank = client.post("/api/feedback", json={
+            "zone_id": "north", "recommendation": "   ", "decision": "accepted",
+        })
+        assert blank.status_code == 422
+        bad_zone = client.post("/api/simulate/overload", json={"zone_id": "North Zone!"})
+        assert bad_zone.status_code == 422
+        assert client.get("/api/history/east?hours=169").status_code == 422
+
+
+def test_api_key_required_when_configured(monkeypatch):
+    monkeypatch.setenv("GRIDGUARD_API_KEY", "test-secret")
+    payload = {"zone_id": "north", "recommendation": "Review reserve", "decision": "accepted"}
+    with TestClient(app) as client:
+        assert client.post("/api/feedback", json=payload).status_code == 401
+        assert client.post(
+            "/api/feedback", json=payload, headers={"X-API-Key": "wrong"}
+        ).status_code == 401
+        assert client.post(
+            "/api/feedback", json=payload, headers={"X-API-Key": "test-secret"}
+        ).status_code == 201
+
+
+def test_rate_limit_on_mutating_endpoints(monkeypatch):
+    from app import main
+
+    monkeypatch.setenv("GRIDGUARD_RATE_LIMIT_PER_MINUTE", "2")
+    main._RATE_LIMIT_STATE.clear()
+    payload = {"zone_id": "south", "recommendation": "Hold reserve", "decision": "rejected"}
+    with TestClient(app) as client:
+        assert client.post("/api/feedback", json=payload).status_code == 201
+        assert client.post("/api/feedback", json=payload).status_code == 201
+        assert client.post("/api/feedback", json=payload).status_code == 429
+    main._RATE_LIMIT_STATE.clear()
