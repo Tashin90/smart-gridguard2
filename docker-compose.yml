@@ -1,0 +1,28 @@
+services:
+  api:
+    build: ./backend
+    environment:
+      CORS_ORIGINS: http://localhost:8080
+      GRIDGUARD_ENV: production
+      # GRIDGUARD_API_KEY: change-me   # enables X-API-Key auth on POST endpoints
+    ports:
+      - "8000:8000"
+    volumes:
+      - gridguard-model:/app/data
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        # Browser-reachable API origin (baked in at build time).
+        VITE_API_URL: http://localhost:8000
+    ports:
+      - "8080:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  gridguard-model:
