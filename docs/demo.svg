@@ -1,43 +1,45 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-label="Animated Smart GridGuard dashboard demo">
-<rect width="1200" height="675" fill="#0b1220"/>
-<rect width="1200" height="72" fill="#0f1b30"/>
-<circle cx="44" cy="36" r="13" fill="#22c55e"><animate attributeName="opacity" values="1;.35;1" dur="2s" repeatCount="indefinite"/></circle>
-<text x="70" y="46" fill="#f8fafc" font-size="27" font-weight="700" font-family='Segoe UI, Helvetica, Arial, sans-serif'>Smart GridGuard</text>
-<text x="330" y="46" fill="#38bdf8" font-size="17" font-weight="600" font-family='Segoe UI, Helvetica, Arial, sans-serif'>LIVE TELEMETRY</text>
-<text x="1160" y="46" text-anchor="end" fill="#94a3b8" font-size="16" font-family='Segoe UI, Helvetica, Arial, sans-serif'>East Industrial · E-12</text>
-<rect x="40" y="100" width="960" height="380" rx="16" fill="#111c30" stroke="#1e3a5f"/>
-<text x="70" y="140" fill="#e2e8f0" font-size="19" font-weight="600" font-family='Segoe UI, Helvetica, Arial, sans-serif'>Zone load trend (%)</text>
-<line x1="70" y1="170" x2="960" y2="170" stroke="#1e293b" stroke-width="1"/>
-<text x="60" y="175" text-anchor="end" fill="#64748b" font-size="13" font-family='Segoe UI, Helvetica, Arial, sans-serif'>100</text>
-<line x1="70" y1="270" x2="960" y2="270" stroke="#1e293b" stroke-width="1"/>
-<text x="60" y="275" text-anchor="end" fill="#64748b" font-size="13" font-family='Segoe UI, Helvetica, Arial, sans-serif'>80</text>
-<line x1="70" y1="370" x2="960" y2="370" stroke="#1e293b" stroke-width="1"/>
-<text x="60" y="375" text-anchor="end" fill="#64748b" font-size="13" font-family='Segoe UI, Helvetica, Arial, sans-serif'>60</text>
-<line x1="70" y1="450" x2="960" y2="450" stroke="#1e293b" stroke-width="1"/>
-<text x="60" y="455" text-anchor="end" fill="#64748b" font-size="13" font-family='Segoe UI, Helvetica, Arial, sans-serif'>40</text>
-<line x1="70" y1="205" x2="960" y2="205" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="6 6"/>
-<text x="955" y="196" text-anchor="end" fill="#f87171" font-size="13" font-family='Segoe UI, Helvetica, Arial, sans-serif'>overload threshold</text>
-<polyline points="70,430 150,415 230,425 310,390 390,398 470,360 550,335 630,300 710,268 790,225 870,190 950,150" fill="none" stroke="#38bdf8" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="1200" stroke-dashoffset="1200"><animate attributeName="stroke-dashoffset" values="1200;1200;0;0" keyTimes="0;0.05;0.45;1" dur="12s" repeatCount="indefinite"/></polyline>
-<circle r="8" fill="#f59e0b" stroke="#0b1220" stroke-width="2"><animateMotion dur="12s" repeatCount="indefinite" keyPoints="0;0;1;1" keyTimes="0;0.05;0.45;1" calcMode="linear" path="M70 430 L150 415 L230 425 L310 390 L390 398 L470 360 L550 335 L630 300 L710 268 L790 225 L870 190 L950 150"/></circle>
-<text x="70" y="522" fill="#e2e8f0" font-size="17" font-weight="600" font-family='Segoe UI, Helvetica, Arial, sans-serif'>East load</text>
-<rect x="190" y="502" width="700" height="26" rx="13" fill="#1e293b"/>
-<rect x="190" y="502" width="434" height="26" rx="13" fill="#22c55e"><animate attributeName="width" values="434;434;644;644;434" keyTimes="0;0.15;0.5;0.92;1" dur="12s" repeatCount="indefinite"/><animate attributeName="fill" values="#22c55e;#22c55e;#f59e0b;#ef4444;#ef4444;#22c55e" keyTimes="0;0.15;0.35;0.5;0.92;1" dur="12s" repeatCount="indefinite"/></rect>
-<text x="910" y="523" fill="#f8fafc" font-size="19" font-weight="700" font-family='Segoe UI, Helvetica, Arial, sans-serif' opacity="0">62%<animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0;0.3;1" dur="12s" repeatCount="indefinite"/></text>
-<text x="910" y="523" fill="#f8fafc" font-size="19" font-weight="700" font-family='Segoe UI, Helvetica, Arial, sans-serif' opacity="0">84%<animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.3;0.55;1" dur="12s" repeatCount="indefinite"/></text>
-<text x="910" y="523" fill="#f8fafc" font-size="19" font-weight="700" font-family='Segoe UI, Helvetica, Arial, sans-serif' opacity="0">92%<animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.55;1;1" dur="12s" repeatCount="indefinite"/></text>
-<rect x="1020" y="100" width="150" height="380" rx="16" fill="#111c30" stroke="#1e3a5f"/>
-<text x="1095" y="140" text-anchor="middle" fill="#e2e8f0" font-size="16" font-weight="600" font-family='Segoe UI, Helvetica, Arial, sans-serif'>Overload</text>
-<text x="1095" y="162" text-anchor="middle" fill="#e2e8f0" font-size="16" font-weight="600" font-family='Segoe UI, Helvetica, Arial, sans-serif'>risk</text>
-<text x="1095" y="255" text-anchor="middle" fill="#22c55e" font-size="44" font-weight="800" font-family='Segoe UI, Helvetica, Arial, sans-serif' opacity="0">42%<animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0;0.3;1" dur="12s" repeatCount="indefinite"/></text>
-<text x="1095" y="255" text-anchor="middle" fill="#f59e0b" font-size="44" font-weight="800" font-family='Segoe UI, Helvetica, Arial, sans-serif' opacity="0">78%<animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.3;0.55;1" dur="12s" repeatCount="indefinite"/></text>
-<text x="1095" y="255" text-anchor="middle" fill="#ef4444" font-size="44" font-weight="800" font-family='Segoe UI, Helvetica, Arial, sans-serif' opacity="0">91%<animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.55;1;1" dur="12s" repeatCount="indefinite"/></text>
-<text x="1095" y="300" text-anchor="middle" fill="#f59e0b" font-size="17" font-weight="700" font-family='Segoe UI, Helvetica, Arial, sans-serif' opacity="0">ELEVATED<animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0;0.3;1" dur="12s" repeatCount="indefinite"/></text>
-<text x="1095" y="300" text-anchor="middle" fill="#f97316" font-size="17" font-weight="700" font-family='Segoe UI, Helvetica, Arial, sans-serif' opacity="0">HIGH<animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.3;0.55;1" dur="12s" repeatCount="indefinite"/></text>
-<text x="1095" y="300" text-anchor="middle" fill="#ef4444" font-size="17" font-weight="700" font-family='Segoe UI, Helvetica, Arial, sans-serif' opacity="0">CRITICAL<animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.55;1;1" dur="12s" repeatCount="indefinite"/></text>
-<text x="1095" y="360" text-anchor="middle" fill="#94a3b8" font-size="13.5" font-family='Segoe UI, Helvetica, Arial, sans-serif'>Top driver:</text>
-<text x="1095" y="384" text-anchor="middle" fill="#cbd5e1" font-size="13.5" font-family='Segoe UI, Helvetica, Arial, sans-serif'>Load utilization</text>
-<text x="1095" y="418" text-anchor="middle" fill="#94a3b8" font-size="13.5" font-family='Segoe UI, Helvetica, Arial, sans-serif'>71.2 °C · 226.8 V</text>
-<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.52;0.58;0.92;1" dur="12s" repeatCount="indefinite"/><rect x="40" y="548" width="700" height="52" rx="12" fill="#7f1d1d" stroke="#ef4444" stroke-width="2"/><text x="66" y="582" fill="#fecaca" font-size="19" font-weight="700" font-family='Segoe UI, Helvetica, Arial, sans-serif'>⚠ Overload risk critical — East Industrial</text></g>
-<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.66;0.72;0.95;1" dur="12s" repeatCount="indefinite"/><rect x="760" y="548" width="410" height="52" rx="12" fill="#14532d" stroke="#22c55e" stroke-width="2"/><text x="784" y="580" fill="#bbf7d0" font-size="16.5" font-weight="600" font-family='Segoe UI, Helvetica, Arial, sans-serif'>✓ Scenario: redispatch 12 MW → contained</text></g>
-<text x="40" y="645" fill="#64748b" font-size="14.5" font-family='Segoe UI, Helvetica, Arial, sans-serif'>Simulated telemetry every ~2s · ML risk prediction · operator accepts/rejects — recommendations never auto-execute</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" role="img" aria-label="Animated Smart GridGuard demo: telemetry alert, digital twin, AI copilot, BD predictor and self-healing">
+<rect width="960" height="540" rx="18" fill="#0b1220"/>
+<rect width="960" height="64" fill="#0f1b30"/>
+<circle cx="36" cy="32" r="9" fill="#55d6aa"><animate attributeName="opacity" values="1;.3;1" dur="2s" repeatCount="indefinite"/></circle>
+<text x="56" y="40" fill="#f1f7fb" font-size="22" font-weight="700" font-family="Segoe UI, Helvetica, Arial, sans-serif">Smart GridGuard</text>
+<text x="292" y="40" fill="#38bdf8" font-size="15" font-family="Segoe UI, Helvetica, Arial, sans-serif">LIVE TELEMETRY · synthetic demo</text>
+<text x="924" y="40" text-anchor="end" fill="#93a7b8" font-size="14" font-family="Segoe UI, Helvetica, Arial, sans-serif">smart-gridguard-web.onrender.com</text><g opacity="0"><animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.22;0.25;1" dur="16s" repeatCount="indefinite"/><text x="48" y="116" fill="#55d6aa" font-size="14" font-weight="700" letter-spacing="2" font-family="Segoe UI, Helvetica, Arial, sans-serif">1 · TELEMETRY → ML RISK ALERT</text>
+<text x="48" y="152" fill="#f1f7fb" font-size="27" font-weight="700" font-family="Segoe UI, Helvetica, Arial, sans-serif">East Industrial load is climbing</text>
+<line x1="70" y1="430" x2="890" y2="430" stroke="#22344a"/><line x1="70" y1="210" x2="890" y2="210" stroke="#e5605a" stroke-dasharray="7 7"/>
+<text x="890" y="200" text-anchor="end" fill="#e5605a" font-size="14" font-family="Segoe UI, Helvetica, Arial, sans-serif">overload threshold</text>
+<polyline points="70,400 220,382 370,356 520,318 670,262 820,196 890,178" fill="none" stroke="#e9b760" stroke-width="5" stroke-linecap="round" stroke-dasharray="1000" stroke-dashoffset="1000">
+<animate attributeName="stroke-dashoffset" values="1000;1000;0;0" keyTimes="0;0.02;0.2;1" dur="16s" repeatCount="indefinite"/></polyline>
+<rect x="560" y="452" width="330" height="48" rx="12" fill="#2a1718" stroke="#e5605a"/>
+<text x="725" y="483" text-anchor="middle" fill="#e5605a" font-size="17" font-weight="700" font-family="Segoe UI, Helvetica, Arial, sans-serif">⚠ Risk 91% · CRITICAL</text>
+<text x="48" y="483" fill="#93a7b8" font-size="16" font-family="Segoe UI, Helvetica, Arial, sans-serif">Load 62% → 92% · drivers explained</text></g><g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.22;0.25;0.47;0.5;1" dur="16s" repeatCount="indefinite"/><text x="48" y="116" fill="#55d6aa" font-size="14" font-weight="700" letter-spacing="2" font-family="Segoe UI, Helvetica, Arial, sans-serif">2 · DIGITAL TWIN MAP</text>
+<text x="48" y="152" fill="#f1f7fb" font-size="27" font-weight="700" font-family="Segoe UI, Helvetica, Arial, sans-serif">See the whole grid at a glance</text><line x1="480" y1="220" x2="740" y2="330" stroke="#38bdf8" stroke-width="3" stroke-dasharray="8 7" opacity="0.6"/><line x1="740" y1="330" x2="480" y2="440" stroke="#38bdf8" stroke-width="3" stroke-dasharray="8 7" opacity="0.6"/><line x1="480" y1="440" x2="220" y2="330" stroke="#38bdf8" stroke-width="3" stroke-dasharray="8 7" opacity="0.6"/><line x1="220" y1="330" x2="480" y2="220" stroke="#38bdf8" stroke-width="3" stroke-dasharray="8 7" opacity="0.6"/><line x1="480" y1="220" x2="480" y2="440" stroke="#38bdf8" stroke-width="3" stroke-dasharray="8 7" opacity="0.6"/><circle cx="480" cy="220" r="44" fill="#101a2a" stroke="#55d6aa" stroke-width="4"/>
+<text x="480" y="227" text-anchor="middle" fill="#f1f7fb" font-size="20" font-weight="700" font-family="Segoe UI, Helvetica, Arial, sans-serif">68%</text>
+<text x="480" y="284" text-anchor="middle" fill="#f1f7fb" font-size="14" font-family="Segoe UI, Helvetica, Arial, sans-serif">North Hub</text><circle cx="740" cy="330" r="44" fill="#101a2a" stroke="#e5605a" stroke-width="4"/>
+<text x="740" y="337" text-anchor="middle" fill="#f1f7fb" font-size="20" font-weight="700" font-family="Segoe UI, Helvetica, Arial, sans-serif">92%</text>
+<text x="740" y="394" text-anchor="middle" fill="#f1f7fb" font-size="14" font-family="Segoe UI, Helvetica, Arial, sans-serif">East Industrial</text><circle cx="480" cy="440" r="44" fill="#101a2a" stroke="#55d6aa" stroke-width="4"/>
+<text x="480" y="447" text-anchor="middle" fill="#f1f7fb" font-size="20" font-weight="700" font-family="Segoe UI, Helvetica, Arial, sans-serif">61%</text>
+<text x="480" y="504" text-anchor="middle" fill="#f1f7fb" font-size="14" font-family="Segoe UI, Helvetica, Arial, sans-serif">South Feeder</text><circle cx="220" cy="330" r="44" fill="#101a2a" stroke="#55d6aa" stroke-width="4"/>
+<text x="220" y="337" text-anchor="middle" fill="#f1f7fb" font-size="20" font-weight="700" font-family="Segoe UI, Helvetica, Arial, sans-serif">54%</text>
+<text x="220" y="394" text-anchor="middle" fill="#f1f7fb" font-size="14" font-family="Segoe UI, Helvetica, Arial, sans-serif">West Storage</text></g><g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.47;0.5;0.72;0.75;1" dur="16s" repeatCount="indefinite"/><text x="48" y="116" fill="#55d6aa" font-size="14" font-weight="700" letter-spacing="2" font-family="Segoe UI, Helvetica, Arial, sans-serif">3 · AI COPILOT</text>
+<text x="48" y="152" fill="#f1f7fb" font-size="27" font-weight="700" font-family="Segoe UI, Helvetica, Arial, sans-serif">Ask in Bangla or English</text>
+<rect x="70" y="190" width="470" height="64" rx="16" fill="#101a2a" stroke="#22344a"/>
+<text x="94" y="230" fill="#f1f7fb" font-size="19" font-family="Segoe UI, Helvetica, Arial, sans-serif">East zone e risk keno beshi?</text>
+<rect x="360" y="280" width="530" height="150" rx="16" fill="#123128" stroke="#55d6aa"/>
+<text x="388" y="320" fill="#f1f7fb" font-size="18" font-family="Segoe UI, Helvetica, Arial, sans-serif">Load 92%, risk CRITICAL. Main karon</text>
+<text x="388" y="350" fill="#f1f7fb" font-size="18" font-family="Segoe UI, Helvetica, Arial, sans-serif">transformer temperature + load pressure.</text>
+<text x="388" y="388" fill="#e9b760" font-size="18" font-family="Segoe UI, Helvetica, Arial, sans-serif">Suggestion: 12 MW redispatch koro.</text></g><g opacity="0"><animate attributeName="opacity" values="0;0;1;1;1;0" keyTimes="0;0.72;0.75;0.97;1;1" dur="16s" repeatCount="indefinite"/><text x="48" y="116" fill="#55d6aa" font-size="14" font-weight="700" letter-spacing="2" font-family="Segoe UI, Helvetica, Arial, sans-serif">4 · BD PREDICTOR + SELF-HEALING</text>
+<text x="48" y="152" fill="#f1f7fb" font-size="27" font-weight="700" font-family="Segoe UI, Helvetica, Arial, sans-serif">Predict, then recover automatically</text><text x="70" y="212" fill="#f1f7fb" font-size="16" font-family="Segoe UI, Helvetica, Arial, sans-serif">Dhaka</text>
+<rect x="210" y="196" width="240" height="18" rx="9" fill="#101a2a"/><rect x="210" y="196" width="82" height="18" rx="9" fill="#e9b760"/>
+<text x="466" y="212" fill="#e9b760" font-size="16" font-weight="700" font-family="Segoe UI, Helvetica, Arial, sans-serif">34%</text><text x="70" y="260" fill="#f1f7fb" font-size="16" font-family="Segoe UI, Helvetica, Arial, sans-serif">Rajshahi</text>
+<rect x="210" y="244" width="240" height="18" rx="9" fill="#101a2a"/><rect x="210" y="244" width="106" height="18" rx="9" fill="#e08a4c"/>
+<text x="466" y="260" fill="#e08a4c" font-size="16" font-weight="700" font-family="Segoe UI, Helvetica, Arial, sans-serif">44%</text><text x="70" y="308" fill="#f1f7fb" font-size="16" font-family="Segoe UI, Helvetica, Arial, sans-serif">Chattogram</text>
+<rect x="210" y="292" width="240" height="18" rx="9" fill="#101a2a"/><rect x="210" y="292" width="72" height="18" rx="9" fill="#e9b760"/>
+<text x="466" y="308" fill="#e9b760" font-size="16" font-weight="700" font-family="Segoe UI, Helvetica, Arial, sans-serif">30%</text><text x="70" y="368" fill="#93a7b8" font-size="15" font-family="Segoe UI, Helvetica, Arial, sans-serif">Load-shedding risk · real Open-Meteo weather</text>
+<rect x="560" y="196" width="330" height="190" rx="16" fill="#101a2a" stroke="#55d6aa"/>
+<text x="588" y="236" fill="#55d6aa" font-size="16" font-weight="700" font-family="Segoe UI, Helvetica, Arial, sans-serif">SELF-HEALING</text>
+<text x="588" y="272" fill="#f1f7fb" font-size="17" font-family="Segoe UI, Helvetica, Arial, sans-serif">Fault detected → isolated</text>
+<text x="588" y="304" fill="#f1f7fb" font-size="17" font-family="Segoe UI, Helvetica, Arial, sans-serif">Load rerouted by headroom</text>
+<text x="588" y="344" fill="#55d6aa" font-size="20" font-weight="700" font-family="Segoe UI, Helvetica, Arial, sans-serif">✓ Supply restored</text>
+<text x="48" y="492" fill="#93a7b8" font-size="15" font-family="Segoe UI, Helvetica, Arial, sans-serif">Operator always reviews — nothing auto-executes on a real grid.</text></g>
 </svg>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450" role="img" aria-label="AI Copilot chat answering in Banglish">
+<rect width="800" height="450" rx="18" fill="#0b1220"/>
+<text x="36" y="42" fill="#55d6aa" font-size="14" font-weight="700" letter-spacing="2" font-family="Segoe UI, Helvetica, Arial, sans-serif">AI COPILOT</text>
+<text x="36" y="78" fill="#f1f7fb" font-size="30" font-weight="700" font-family="Segoe UI, Helvetica, Arial, sans-serif">Ask the grid — Bangla / English</text><rect x="602" y="26" width="170" height="34" rx="17" fill="#101a2a" stroke="#22344a"/><text x="687.0" y="48" text-anchor="middle" fill="#55d6aa" font-size="13" font-family="Segoe UI, Helvetica, Arial, sans-serif">POST /api/copilot</text>
+<line x1="36" y1="96" x2="764" y2="96" stroke="#22344a"/>
+<rect x="36" y="120" width="470" height="62" rx="16" fill="#101a2a" stroke="#22344a"/>
+<text x="58" y="146" fill="#38bdf8" font-size="13" font-weight="700" font-family="Segoe UI, Helvetica, Arial, sans-serif">OPERATOR</text>
+<text x="58" y="170" fill="#f1f7fb" font-size="18" font-family="Segoe UI, Helvetica, Arial, sans-serif">East zone e risk keno beshi?</text>
+<rect x="250" y="200" width="514" height="150" rx="16" fill="#123128" stroke="#55d6aa"/>
+<text x="274" y="228" fill="#55d6aa" font-size="13" font-weight="700" font-family="Segoe UI, Helvetica, Arial, sans-serif">GRIDGUARD COPILOT</text>
+<text x="274" y="258" fill="#f1f7fb" font-size="17" font-family="Segoe UI, Helvetica, Arial, sans-serif">East Industrial e load 83% — overload risk 78% (HIGH).</text>
+<text x="274" y="286" fill="#f1f7fb" font-size="17" font-family="Segoe UI, Helvetica, Arial, sans-serif">Main karon: transformer temperature + load pressure.</text>
+<text x="274" y="314" fill="#e9b760" font-size="17" font-family="Segoe UI, Helvetica, Arial, sans-serif">Suggestion: 12 MW redispatch kore risk komano jay.</text>
+<rect x="36" y="368" width="728" height="34" rx="17" fill="#101a2a" stroke="#22344a"/>
+<text x="56" y="390" fill="#93a7b8" font-size="14" font-family="Segoe UI, Helvetica, Arial, sans-serif">Suggested:  Ajke Dhaka te load shedding hobe ki?   ·   Carbon emission koto hocche?</text>
+</svg>

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450" role="img" aria-label="What-if simulator sliders and result">
+<rect width="800" height="450" rx="18" fill="#0b1220"/>
+<text x="36" y="42" fill="#55d6aa" font-size="14" font-weight="700" letter-spacing="2" font-family="Segoe UI, Helvetica, Arial, sans-serif">WHAT-IF SIMULATOR</text>
+<text x="36" y="78" fill="#f1f7fb" font-size="30" font-weight="700" font-family="Segoe UI, Helvetica, Arial, sans-serif">Scenario: East Industrial</text><rect x="602" y="26" width="170" height="34" rx="17" fill="#101a2a" stroke="#22344a"/><text x="687.0" y="48" text-anchor="middle" fill="#55d6aa" font-size="13" font-family="Segoe UI, Helvetica, Arial, sans-serif">POST /api/what-if</text>
+<line x1="36" y1="96" x2="764" y2="96" stroke="#22344a"/><text x="36" y="144" fill="#93a7b8" font-size="15" font-family="Segoe UI, Helvetica, Arial, sans-serif">Temperature</text>
+<rect x="196" y="134" width="330" height="8" rx="4" fill="#101a2a"/><rect x="196" y="134" width="205" height="8" rx="4" fill="#e08a4c"/>
+<circle cx="401" cy="138" r="11" fill="#f1f7fb"/>
+<text x="546" y="144" fill="#f1f7fb" font-size="16" font-weight="600" font-family="Segoe UI, Helvetica, Arial, sans-serif">+5 °C</text><text x="36" y="192" fill="#93a7b8" font-size="15" font-family="Segoe UI, Helvetica, Arial, sans-serif">Plant outage</text>
+<rect x="196" y="182" width="330" height="8" rx="4" fill="#101a2a"/><rect x="196" y="182" width="132" height="8" rx="4" fill="#e5605a"/>
+<circle cx="328" cy="186" r="11" fill="#f1f7fb"/>
+<text x="546" y="192" fill="#f1f7fb" font-size="16" font-weight="600" font-family="Segoe UI, Helvetica, Arial, sans-serif">100 MW</text><text x="36" y="240" fill="#93a7b8" font-size="15" font-family="Segoe UI, Helvetica, Arial, sans-serif">Load growth</text>
+<rect x="196" y="230" width="330" height="8" rx="4" fill="#101a2a"/><rect x="196" y="230" width="182" height="8" rx="4" fill="#e9b760"/>
+<circle cx="378" cy="234" r="11" fill="#f1f7fb"/>
+<text x="546" y="240" fill="#f1f7fb" font-size="16" font-weight="600" font-family="Segoe UI, Helvetica, Arial, sans-serif">+10%</text><text x="36" y="288" fill="#93a7b8" font-size="15" font-family="Segoe UI, Helvetica, Arial, sans-serif">Solar change</text>
+<rect x="196" y="278" width="330" height="8" rx="4" fill="#101a2a"/><rect x="196" y="278" width="231" height="8" rx="4" fill="#55d6aa"/>
+<circle cx="427" cy="282" r="11" fill="#f1f7fb"/>
+<text x="546" y="288" fill="#f1f7fb" font-size="16" font-weight="600" font-family="Segoe UI, Helvetica, Arial, sans-serif">+50%</text><rect x="36" y="330" width="340" height="66" rx="14" fill="#101a2a" stroke="#22344a"/>
+<text x="58" y="358" fill="#93a7b8" font-size="13" font-family="Segoe UI, Helvetica, Arial, sans-serif">NOW</text>
+<text x="58" y="384" fill="#55d6aa" font-size="20" font-weight="700" font-family="Segoe UI, Helvetica, Arial, sans-serif">83% load · 78% risk</text>
+<rect x="424" y="330" width="340" height="66" rx="14" fill="#2a1718" stroke="#e5605a"/>
+<text x="446" y="358" fill="#93a7b8" font-size="13" font-family="Segoe UI, Helvetica, Arial, sans-serif">SCENARIO</text>
+<text x="446" y="384" fill="#e5605a" font-size="20" font-weight="700" font-family="Segoe UI, Helvetica, Arial, sans-serif">111% load · CRITICAL</text>
+</svg>

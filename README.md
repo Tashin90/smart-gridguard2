@@ -1,5 +1,11 @@
 # Smart GridGuard
 
+![Live demo](https://img.shields.io/badge/live%20demo-Render-55d6aa)
+![Backend](https://img.shields.io/badge/backend-FastAPI-009688)
+![Frontend](https://img.shields.io/badge/frontend-React%20%2B%20TypeScript-38bdf8)
+![ML](https://img.shields.io/badge/ML-scikit--learn-e9b760)
+![Data](https://img.shields.io/badge/data-synthetic%20demo-e08a4c)
+
 Smart GridGuard is a runnable industrial grid-operations dashboard MVP. It combines simulated multi-zone telemetry, a synthetic-data overload-risk model, explainable risk drivers, and operator-reviewed action scenarios. It is a **decision-support demo**, not a dispatch system: do not connect it to or operate a real grid.
 
 No grid, Honeywell, or other operational data integration is included. The backend generates deterministic seed telemetry and synthetic training/history data. The frontend continues with a clearly labeled local demo feed if the API is unavailable.
@@ -14,11 +20,13 @@ Hosted free on Render, so the API may take about a minute to wake up on the
 first request after inactivity; the dashboard then switches from its labeled
 demo feed to live telemetry.
 
-![Animated demo: East Industrial load rising, overload risk turning critical, and the recommended redispatch scenario](docs/demo.svg)
+![Animated demo video: telemetry alert, Digital Twin map, AI Copilot Bangla Q&A, Bangladesh predictor and self-healing reroute](docs/demo.svg)
 
-*How a run unfolds: simulated telemetry streams in, the ML model raises the
-overload risk for East Industrial, an alert fires, and the dashboard compares
-operator scenarios — the operator accepts or rejects, nothing auto-executes.*
+*▶ Animated demo (plays automatically): simulated telemetry streams in, the ML
+model raises East Industrial's overload risk to critical, the Digital Twin
+shows the whole grid, the AI Copilot explains the cause in Bangla, the
+Bangladesh predictor flags load-shedding risk, and the self-healing demo
+reroutes load — the operator always reviews, nothing auto-executes.*
 
 ## How it works
 
@@ -38,38 +46,108 @@ operator scenarios — the operator accepts or rejects, nothing auto-executes.*
    the decision is recorded via `POST /api/feedback`. Recommendations are
    decision support only and never execute grid actions.
 
-## What’s included
+## Features
 
-- Dark, responsive React + TypeScript dashboard with four zones, live measurements, load trends, anomaly markers, and asset health.
-- FastAPI REST API and a telemetry WebSocket (`/ws/telemetry`).
-- Startup-trained scikit-learn logistic regression model, 80/20 holdout metrics, and local `joblib` persistence.
-- Risk probability and level, deterministic normalized driver contributions, and three projected scenarios.
-- Synthetic historical/anomaly endpoints, overload injection, and accept/reject feedback controls.
-- Operator approval messaging and a local action log. Recommendations never execute grid actions.
+### Core operations dashboard
 
-### Unique-features suite
+- Dark, responsive React + TypeScript dashboard with four zones (North Hub,
+  East Industrial, South Feeder, West Storage), live measurements, load
+  trends, anomaly markers, and asset health.
+- FastAPI REST API and a telemetry WebSocket (`/ws/telemetry`, about every
+  2 seconds), with a clearly labeled local demo feed if the API is asleep.
+- Startup-trained scikit-learn logistic-regression overload-risk model
+  (6,000 synthetic samples, 80/20 holdout, local `joblib` persistence),
+  risk probability/level, explainable driver contributions, and three
+  projected operator scenarios (do nothing / recommended / alternative).
+- Synthetic history/anomaly endpoints, overload injection, and
+  accept/reject feedback controls. Recommendations never execute grid
+  actions.
 
-1. **AI Copilot** (`POST /api/copilot`) — chat panel that answers operator
-   questions in Bangla (Romanized) or English from live telemetry, risk
-   drivers, and recommendations. Deterministic explanation engine; no
-   external LLM API key required, and the endpoint contract is LLM-pluggable.
-2. **Digital Twin Map** (`GET /api/digital-twin`) — SVG live map of zones and
-   transmission links with load/risk colors, solar infeed, and click-to-inspect
-   zone details. No external map tiles or keys.
-3. **Bangladesh Load-Shedding Predictor** (`GET /api/bd/load-shedding`) —
-   real weather from the free Open-Meteo API (Dhaka, Chattogram, Khulna,
-   Rajshahi, Sylhet) combined with a temperature/humidity demand model to
-   estimate load-shedding risk windows. Falls back to a seasonal estimate if
-   the weather API is unreachable; supply figures are synthetic assumptions.
-4. **What-If Simulator** (`POST /api/what-if`) — temperature delta, plant
-   outage, load growth, and solar change sliders with instant before/after
-   risk and a 12-hour projected load chart.
-5. **Self-Healing Grid Demo** (`POST /api/self-healing/simulate`) — inject a
-   zone fault and watch detect → isolate → reroute → stabilize → restore,
-   with headroom-weighted load transfer and restored/unserved MW.
-6. **Carbon Tracker** (`GET /api/carbon`) — live CO₂ estimate from a
-   synthetic generation mix and published emission factors, renewable share,
-   and solar-doubling savings potential. Clearly labelled as an estimate.
+### 1. AI Copilot — ask the grid in Bangla or English
+
+![AI Copilot panel: operator asks in Banglish why East zone risk is high and the copilot explains the cause and suggests redispatch](docs/features/ai-copilot.svg)
+
+- **What it does:** a chat panel inside the dashboard. Ask
+  *"East zone e risk keno beshi?"*, *"Ajke Dhaka te load shedding hobe ki?"*
+  or *"What should the operator do now?"* and get an answer grounded in the
+  current telemetry, risk drivers, and recommendations.
+- **How it works:** `POST /api/copilot` runs a deterministic explanation
+  engine over live zone data (risk explanation, recommendation, summary,
+  load-shedding, and carbon intents). It detects Bangla (Romanized) vs
+  English and replies in the same style. No external LLM API key is
+  required; the endpoint contract is LLM-pluggable for a future provider.
+- **Try it:** open the live dashboard, scroll to **AI Copilot**, tap a
+  suggested question or type your own.
+
+### 2. Digital Twin Map — the whole grid at a glance
+
+![Digital Twin map: four zones as risk-coloured nodes with transmission links and solar infeed](docs/features/digital-twin.svg)
+
+- **What it does:** a live SVG map of the four zones and five transmission
+  links. Node colour shows risk (green → amber → orange → red), labels show
+  load % and solar infeed, and clicking a zone opens its details.
+- **How it works:** `GET /api/digital-twin` returns zone coordinates,
+  capacity/current MW, daylight-curve solar MW, overload probability, and
+  per-link flow/utilization. No external map tiles or API keys.
+- **Try it:** click **East Industrial** on the map and watch its risk and
+  link flows update with the telemetry feed.
+
+### 3. Bangladesh Load-Shedding Predictor
+
+![Bangladesh predictor: load-shedding risk bars for Dhaka, Chattogram, Khulna, Rajshahi and Sylhet with temperature and peak-risk hour](docs/features/bd-predictor.svg)
+
+- **What it does:** estimates load-shedding risk for **Dhaka, Chattogram,
+  Khulna, Rajshahi, and Sylhet** — current risk %, demand vs supply, the
+  peak-risk hour (BDT), and 12 hourly risk windows per city.
+- **How it works:** `GET /api/bd/load-shedding` fetches real weather
+  (temperature/humidity) from the free **Open-Meteo** API (no key, cached
+  ~10 minutes) and combines it with a temperature/humidity/evening-peak
+  demand model. If the weather API is unreachable it falls back to a
+  clearly labeled seasonal estimate. City supply figures are synthetic
+  assumptions, not official grid data.
+- **Try it:** check the evening peak window before a hot day — risk rises
+  with temperature and humidity.
+
+### 4. What-If Simulator — test scenarios instantly
+
+![What-If simulator: sliders for temperature, plant outage, load growth and solar change with now vs scenario risk](docs/features/what-if.svg)
+
+- **What it does:** drag sliders for temperature delta (−10…+15 °C), plant
+  outage (0–500 MW), load growth (−20…+50%), and solar change
+  (−100…+200%) and see the selected zone's before/after load and overload
+  risk, a verdict, a recommendation, and a 12-hour projected load chart.
+- **How it works:** `POST /api/what-if` reapplies the risk model to the
+  adjusted zone state; the UI debounces slider input for instant feedback.
+- **Try it:** set **+5 °C** and a **100 MW outage** on East Industrial to
+  see the scenario turn critical.
+
+### 5. Self-Healing Grid Demo — fault, isolate, reroute
+
+![Self-healing grid: detect, isolate, reroute, stabilize and restore steps with restored and unserved load bars](docs/features/self-healing.svg)
+
+- **What it does:** inject a fault into a zone and watch the recovery
+  sequence — **detect → isolate → reroute → stabilize → restore** — animated
+  on the Digital Twin map, with restored % and unserved MW.
+- **How it works:** `POST /api/self-healing/simulate` redistributes the
+  faulted zone's load to neighbours weighted by their headroom and returns
+  the step timeline plus before/after loads. It is a non-mutating
+  simulation: no real switching is performed.
+- **Try it:** select a zone on the twin map and press **Simulate fault**.
+
+### 6. Carbon Tracker — live emissions estimate
+
+![Carbon tracker: total tCO2 per hour and generation mix bars by source](docs/features/carbon-tracker.svg)
+
+- **What it does:** shows estimated CO₂ emissions (tCO₂/hour), carbon
+  intensity (kg/kWh), renewable share, solar MW now, the per-source
+  generation mix, and the savings potential of doubling solar
+  (including a trees-per-year equivalent).
+- **How it works:** `GET /api/carbon` applies published lifecycle-style
+  emission factors (gas 0.49, coal 0.95, oil 0.75, import 0.60, solar
+  0.045, hydro 0.024, wind 0.011 kg CO₂e/kWh) to a synthetic generation
+  mix. Clearly labeled as an estimate, not measured emissions.
+- **Try it:** open the dashboard in daytime vs night to see solar change
+  the mix and renewable share.
 
 ## Architecture
 
@@ -85,7 +163,18 @@ flowchart LR
 The dashboard falls back to a clearly labeled local demo feed when no API is
 configured or reachable, so the UI can be evaluated on static hosting alone.
 
-![Architecture diagram: simulated telemetry flows through the FastAPI backend and ML risk model to the React dashboard and operator review, with feedback recorded via the API](docs/architecture.svg)
+![Architecture diagram: simulated telemetry flows through the FastAPI backend and ML risk model to the React dashboard, with Open-Meteo weather for the BD predictor, the Copilot engine, and operator review](docs/architecture.svg)
+
+## Tech stack
+
+| Layer | Technology |
+| --- | --- |
+| Frontend | React + TypeScript + Vite, Recharts, Lucide icons |
+| Backend | FastAPI (Python 3.12), WebSocket telemetry |
+| ML | scikit-learn logistic regression, joblib artifact |
+| Weather | Open-Meteo free API (no key) with seasonal fallback |
+| Deployment | Render Blueprint (`render.yaml`), Docker Compose locally |
+| Quality | Ruff lint, pytest backend tests, TypeScript type-check |
 
 ## Prerequisites
 
@@ -178,8 +267,8 @@ cd frontend
 npm run typecheck
 ```
 
-GitHub Actions (`.github/workflows/ci.yml`) runs the backend lint/tests and the
-frontend type-check/production build on every push to `main` and every pull request.
+Run these checks before pushing; a GitHub Actions workflow can run the same
+backend lint/tests and frontend type-check/build on every push and pull request.
 
 Frontend type-check and production bundle:
 
@@ -261,3 +350,10 @@ The root `render.yaml` Blueprint deploys the FastAPI backend (free Python web se
 The API creates 6,000 synthetic labeled samples per model training, evaluates on a stratified 20% holdout, and reports accuracy and ROC AUC from that split. If `backend/data/gridguard_model.joblib` exists, the API loads that persisted model and its metrics instead of retraining. These metrics describe only the generated dataset and **are not evidence of field performance**.
 
 The explanation bars are deterministic normalized engineering-feature pressure scores, not SHAP values or causal attribution. Historical traces/anomalies and recommendations are also simulated. Validate all outputs and operating procedures with qualified personnel before any real-world use. Authentication is limited to the optional shared API key above; there is no user account system, durable feedback store, real-time grid integration, or safety interlocks.
+
+Feature-suite limitations: the AI Copilot is a deterministic rule-based
+explanation engine (not an LLM); Digital Twin coordinates, link flows, the
+generation mix, and Bangladesh city supply figures are synthetic; only the
+Open-Meteo weather feed is real, and it degrades to a seasonal estimate when
+unreachable. The free Render API spins down when idle, so the first request
+after inactivity may take about a minute (cold start).
