@@ -47,6 +47,30 @@ operator scenarios — the operator accepts or rejects, nothing auto-executes.*
 - Synthetic historical/anomaly endpoints, overload injection, and accept/reject feedback controls.
 - Operator approval messaging and a local action log. Recommendations never execute grid actions.
 
+### Unique-features suite
+
+1. **AI Copilot** (`POST /api/copilot`) — chat panel that answers operator
+   questions in Bangla (Romanized) or English from live telemetry, risk
+   drivers, and recommendations. Deterministic explanation engine; no
+   external LLM API key required, and the endpoint contract is LLM-pluggable.
+2. **Digital Twin Map** (`GET /api/digital-twin`) — SVG live map of zones and
+   transmission links with load/risk colors, solar infeed, and click-to-inspect
+   zone details. No external map tiles or keys.
+3. **Bangladesh Load-Shedding Predictor** (`GET /api/bd/load-shedding`) —
+   real weather from the free Open-Meteo API (Dhaka, Chattogram, Khulna,
+   Rajshahi, Sylhet) combined with a temperature/humidity demand model to
+   estimate load-shedding risk windows. Falls back to a seasonal estimate if
+   the weather API is unreachable; supply figures are synthetic assumptions.
+4. **What-If Simulator** (`POST /api/what-if`) — temperature delta, plant
+   outage, load growth, and solar change sliders with instant before/after
+   risk and a 12-hour projected load chart.
+5. **Self-Healing Grid Demo** (`POST /api/self-healing/simulate`) — inject a
+   zone fault and watch detect → isolate → reroute → stabilize → restore,
+   with headroom-weighted load transfer and restored/unserved MW.
+6. **Carbon Tracker** (`GET /api/carbon`) — live CO₂ estimate from a
+   synthetic generation mix and published emission factors, renewable share,
+   and solar-doubling savings potential. Clearly labelled as an estimate.
+
 ## Architecture
 
 ```mermaid
@@ -116,6 +140,12 @@ The WebSocket URL is derived from this value. Configure the backend `CORS_ORIGIN
 | `GET` | `/api/anomalies/{zone_id}` | Synthetic anomaly list |
 | `POST` | `/api/simulate/overload` | Inject a synthetic overload into a zone |
 | `GET` | `/api/model` | Model name, features, training description, metrics |
+| `POST` | `/api/copilot` | Bangla/English operator Q&A over live telemetry |
+| `GET` | `/api/digital-twin` | Zone map data: coordinates, MW, solar, link flows |
+| `GET` | `/api/bd/load-shedding` | BD city load-shedding risk from live weather |
+| `POST` | `/api/what-if` | Scenario simulation (temperature/outage/growth/solar) |
+| `POST` | `/api/self-healing/simulate` | Fault isolation and reroute simulation |
+| `GET` | `/api/carbon` | CO₂ estimate, generation mix, renewable share |
 
 Valid zone IDs: `north`, `east`, `south`, `west`.
 
