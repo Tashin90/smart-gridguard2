@@ -8,6 +8,7 @@ import {
 import {
   Area, AreaChart, CartesianGrid, Line, ReferenceDot, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from 'recharts'
+import FeatureSuite from './Features'
 
 type Zone = {
   id: string; name: string; substation: string; load_pct: number; voltage: number
@@ -268,8 +269,9 @@ function App() {
         <div className="workspace-label">WORKSPACE</div>
         <nav className="nav-links">
           <a className="nav-active"><Grid2X2 size={17} /> Overview <span className="nav-pip" /></a>
-          <a><Network size={17} /> Grid topology</a>
-          <a><History size={17} /> Event history</a>
+          <a href="#digital-twin"><Network size={17} /> Digital twin</a>
+          <a href="#ai-copilot"><Sparkles size={17} /> AI Copilot</a>
+          <a href="#bd-predictor"><History size={17} /> BD predictor</a>
         </nav>
         <div className="side-divider" />
         <div className="workspace-label zone-heading"><span>GRID ZONES</span><button aria-label="Add zone"><span className="plus">+</span></button></div>
@@ -425,6 +427,8 @@ function App() {
               <div className="scenario-caption"><span><ArrowDownRight size={13} /> Impact estimated against do-nothing trajectory</span></div>
             </article>
           </section>
+
+          <FeatureSuite api={API} zones={zones} selectedId={selectedId} onSelect={setSelectedId} />
 
           <section className="footer-grid">
             <article className="panel metric-panel"><div className="panel-header"><div><div className="section-kicker">ASSET HEALTH</div><h2>Substation metrics <span className="selected-label">{zone.substation}</span></h2></div></div>
