@@ -1,54 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="600" viewBox="0 0 1240 600" role="img" aria-label="Smart GridGuard architecture diagram">
-<rect width="1240" height="600" rx="24" fill="#0b1220"/>
-<text x="48" y="62" fill="#f8fafc" font-size="34" font-weight="700" font-family='Segoe UI, Helvetica, Arial, sans-serif'>Smart GridGuard — How It Works</text>
-<text x="48" y="94" fill="#94a3b8" font-size="17" font-family='Segoe UI, Helvetica, Arial, sans-serif'>Synthetic-data decision-support demo · simulated telemetry → ML overload-risk → operator-reviewed actions</text>
-<rect x="40" y="140" width="216" height="300" rx="16" fill="#111c30" stroke="#0ea5e9" stroke-width="2"/>
-<rect x="40" y="140" width="216" height="52" rx="16" fill="#0ea5e9"/>
-<rect x="40" y="176" width="216" height="16" fill="#0ea5e9"/>
-<text x="148.0" y="174" text-anchor="middle" fill="#0b1220" font-size="16.5" font-weight="700" font-family='Segoe UI, Helvetica, Arial, sans-serif'>1 · Simulated Telemetry</text>
-<text x="56" y="232" fill="#cbd5e1" font-size="14.5" font-family='Segoe UI, Helvetica, Arial, sans-serif'>4 zones: North · East</text>
-<text x="56" y="266" fill="#cbd5e1" font-size="14.5" font-family='Segoe UI, Helvetica, Arial, sans-serif'>South · West</text>
-<text x="56" y="300" fill="#cbd5e1" font-size="14.5" font-family='Segoe UI, Helvetica, Arial, sans-serif'>Load · voltage · frequency</text>
-<text x="56" y="334" fill="#cbd5e1" font-size="14.5" font-family='Segoe UI, Helvetica, Arial, sans-serif'>Temp · power factor</text>
-<path d="M259 290 h16" stroke="#38bdf8" stroke-width="3" marker-end="url(#arr)"/>
-<rect x="278" y="140" width="216" height="300" rx="16" fill="#111c30" stroke="#22c55e" stroke-width="2"/>
-<rect x="278" y="140" width="216" height="52" rx="16" fill="#22c55e"/>
-<rect x="278" y="176" width="216" height="16" fill="#22c55e"/>
-<text x="386.0" y="174" text-anchor="middle" fill="#0b1220" font-size="16.5" font-weight="700" font-family='Segoe UI, Helvetica, Arial, sans-serif'>2 · FastAPI Backend</text>
-<text x="294" y="232" fill="#cbd5e1" font-size="14.5" font-family='Segoe UI, Helvetica, Arial, sans-serif'>REST /api/* endpoints</text>
-<text x="294" y="266" fill="#cbd5e1" font-size="14.5" font-family='Segoe UI, Helvetica, Arial, sans-serif'>WebSocket /ws/telemetry</text>
-<text x="294" y="300" fill="#cbd5e1" font-size="14.5" font-family='Segoe UI, Helvetica, Arial, sans-serif'>Validation · rate limit</text>
-<text x="294" y="334" fill="#cbd5e1" font-size="14.5" font-family='Segoe UI, Helvetica, Arial, sans-serif'>API key · security headers</text>
-<path d="M497 290 h16" stroke="#38bdf8" stroke-width="3" marker-end="url(#arr)"/>
-<rect x="516" y="140" width="216" height="300" rx="16" fill="#111c30" stroke="#f59e0b" stroke-width="2"/>
-<rect x="516" y="140" width="216" height="52" rx="16" fill="#f59e0b"/>
-<rect x="516" y="176" width="216" height="16" fill="#f59e0b"/>
-<text x="624.0" y="174" text-anchor="middle" fill="#0b1220" font-size="16.5" font-weight="700" font-family='Segoe UI, Helvetica, Arial, sans-serif'>3 · ML Risk Model</text>
-<text x="532" y="232" fill="#cbd5e1" font-size="14.5" font-family='Segoe UI, Helvetica, Arial, sans-serif'>Logistic regression</text>
-<text x="532" y="266" fill="#cbd5e1" font-size="14.5" font-family='Segoe UI, Helvetica, Arial, sans-serif'>(scikit-learn)</text>
-<text x="532" y="300" fill="#cbd5e1" font-size="14.5" font-family='Segoe UI, Helvetica, Arial, sans-serif'>6,000 synthetic samples</text>
-<text x="532" y="334" fill="#cbd5e1" font-size="14.5" font-family='Segoe UI, Helvetica, Arial, sans-serif'>Probability + risk drivers</text>
-<path d="M735 290 h16" stroke="#38bdf8" stroke-width="3" marker-end="url(#arr)"/>
-<rect x="754" y="140" width="216" height="300" rx="16" fill="#111c30" stroke="#a78bfa" stroke-width="2"/>
-<rect x="754" y="140" width="216" height="52" rx="16" fill="#a78bfa"/>
-<rect x="754" y="176" width="216" height="16" fill="#a78bfa"/>
-<text x="862.0" y="174" text-anchor="middle" fill="#0b1220" font-size="16.5" font-weight="700" font-family='Segoe UI, Helvetica, Arial, sans-serif'>4 · React Dashboard</text>
-<text x="770" y="232" fill="#cbd5e1" font-size="14.5" font-family='Segoe UI, Helvetica, Arial, sans-serif'>Live zone cards</text>
-<text x="770" y="266" fill="#cbd5e1" font-size="14.5" font-family='Segoe UI, Helvetica, Arial, sans-serif'>Load trends · anomalies</text>
-<text x="770" y="300" fill="#cbd5e1" font-size="14.5" font-family='Segoe UI, Helvetica, Arial, sans-serif'>3 scenarios compared</text>
-<text x="770" y="334" fill="#cbd5e1" font-size="14.5" font-family='Segoe UI, Helvetica, Arial, sans-serif'>Asset health · action log</text>
-<path d="M973 290 h16" stroke="#38bdf8" stroke-width="3" marker-end="url(#arr)"/>
-<rect x="992" y="140" width="216" height="300" rx="16" fill="#111c30" stroke="#f472b6" stroke-width="2"/>
-<rect x="992" y="140" width="216" height="52" rx="16" fill="#f472b6"/>
-<rect x="992" y="176" width="216" height="16" fill="#f472b6"/>
-<text x="1100.0" y="174" text-anchor="middle" fill="#0b1220" font-size="16.5" font-weight="700" font-family='Segoe UI, Helvetica, Arial, sans-serif'>5 · Operator Review</text>
-<text x="1008" y="232" fill="#cbd5e1" font-size="14.5" font-family='Segoe UI, Helvetica, Arial, sans-serif'>Reviews recommendation</text>
-<text x="1008" y="266" fill="#cbd5e1" font-size="14.5" font-family='Segoe UI, Helvetica, Arial, sans-serif'>Accept / reject feedback</text>
-<text x="1008" y="300" fill="#cbd5e1" font-size="14.5" font-family='Segoe UI, Helvetica, Arial, sans-serif'>Recorded via API</text>
-<text x="1008" y="334" fill="#cbd5e1" font-size="14.5" font-family='Segoe UI, Helvetica, Arial, sans-serif'>Never auto-executes</text>
-<defs><marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 z" fill="#38bdf8"/></marker><marker id="arr2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L7 3 L0 6 z" fill="#f472b6"/></marker></defs>
-<path d="M1100 440 V498 H386 V444" fill="none" stroke="#f472b6" stroke-width="2.5" stroke-dasharray="7 6" marker-end="url(#arr2)"/>
-<rect x="513" y="481" width="460" height="34" rx="17" fill="#1e293b"/>
-<text x="743" y="503" text-anchor="middle" fill="#f9a8d4" font-size="15" font-family='Segoe UI, Helvetica, Arial, sans-serif'>Operator feedback (accept / reject) recorded via POST /api/feedback</text>
-<text x="48" y="572" fill="#64748b" font-size="14" font-family='Segoe UI, Helvetica, Arial, sans-serif'>Live: smart-gridguard-web.onrender.com · API: smart-gridguard-api.onrender.com · Demo only — not connected to a real grid</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="430" viewBox="0 0 960 430" role="img" aria-label="Smart GridGuard architecture">
+<rect width="960" height="430" rx="18" fill="#0b1220"/>
+<text x="40" y="46" fill="#55d6aa" font-size="14" font-weight="700" letter-spacing="2" font-family="Segoe UI, Helvetica, Arial, sans-serif">ARCHITECTURE</text>
+<text x="40" y="82" fill="#f1f7fb" font-size="29" font-weight="700" font-family="Segoe UI, Helvetica, Arial, sans-serif">How Smart GridGuard works</text><rect x="40" y="140" width="190" height="120" rx="16" fill="#101a2a" stroke="#38bdf8" stroke-width="2"/>
+<text x="135.0" y="188" text-anchor="middle" fill="#f1f7fb" font-size="17" font-weight="700" font-family="Segoe UI, Helvetica, Arial, sans-serif">Simulated telemetry</text>
+<text x="135.0" y="216" text-anchor="middle" fill="#93a7b8" font-size="13" font-family="Segoe UI, Helvetica, Arial, sans-serif">4 zones · WebSocket ~2s</text><rect x="280" y="140" width="190" height="120" rx="16" fill="#101a2a" stroke="#55d6aa" stroke-width="2"/>
+<text x="375.0" y="188" text-anchor="middle" fill="#f1f7fb" font-size="17" font-weight="700" font-family="Segoe UI, Helvetica, Arial, sans-serif">FastAPI backend</text>
+<text x="375.0" y="216" text-anchor="middle" fill="#93a7b8" font-size="13" font-family="Segoe UI, Helvetica, Arial, sans-serif">REST + WebSocket</text><rect x="520" y="140" width="190" height="120" rx="16" fill="#101a2a" stroke="#e9b760" stroke-width="2"/>
+<text x="615.0" y="188" text-anchor="middle" fill="#f1f7fb" font-size="17" font-weight="700" font-family="Segoe UI, Helvetica, Arial, sans-serif">ML risk model</text>
+<text x="615.0" y="216" text-anchor="middle" fill="#93a7b8" font-size="13" font-family="Segoe UI, Helvetica, Arial, sans-serif">scikit-learn · explainable</text><rect x="760" y="140" width="160" height="120" rx="16" fill="#101a2a" stroke="#e08a4c" stroke-width="2"/>
+<text x="840.0" y="188" text-anchor="middle" fill="#f1f7fb" font-size="17" font-weight="700" font-family="Segoe UI, Helvetica, Arial, sans-serif">React dashboard</text>
+<text x="840.0" y="216" text-anchor="middle" fill="#93a7b8" font-size="13" font-family="Segoe UI, Helvetica, Arial, sans-serif">Twin · Copilot</text><text x="242" y="208" fill="#93a7b8" font-size="24" font-family="Segoe UI, Helvetica, Arial, sans-serif">→</text><text x="482" y="208" fill="#93a7b8" font-size="24" font-family="Segoe UI, Helvetica, Arial, sans-serif">→</text><text x="722" y="208" fill="#93a7b8" font-size="24" font-family="Segoe UI, Helvetica, Arial, sans-serif">→</text><rect x="280" y="300" width="190" height="72" rx="14" fill="#101a2a" stroke="#22344a"/>
+<text x="375" y="330" text-anchor="middle" fill="#f1f7fb" font-size="15" font-weight="600" font-family="Segoe UI, Helvetica, Arial, sans-serif">Open-Meteo weather</text>
+<text x="375" y="352" text-anchor="middle" fill="#93a7b8" font-size="12" font-family="Segoe UI, Helvetica, Arial, sans-serif">BD predictor · fallback</text>
+<rect x="520" y="300" width="190" height="72" rx="14" fill="#101a2a" stroke="#22344a"/>
+<text x="615" y="330" text-anchor="middle" fill="#f1f7fb" font-size="15" font-weight="600" font-family="Segoe UI, Helvetica, Arial, sans-serif">Copilot engine</text>
+<text x="615" y="352" text-anchor="middle" fill="#93a7b8" font-size="12" font-family="Segoe UI, Helvetica, Arial, sans-serif">Bangla / English Q&amp;A</text>
+<rect x="760" y="300" width="160" height="72" rx="14" fill="#101a2a" stroke="#22344a"/>
+<text x="840" y="330" text-anchor="middle" fill="#f1f7fb" font-size="15" font-weight="600" font-family="Segoe UI, Helvetica, Arial, sans-serif">Operator review</text>
+<text x="840" y="352" text-anchor="middle" fill="#93a7b8" font-size="12" font-family="Segoe UI, Helvetica, Arial, sans-serif">accept / reject</text>
+<path d="M840 300 C840 250 700 235 640 262" fill="none" stroke="#93a7b8" stroke-dasharray="5 5"/>
+<text x="40" y="404" fill="#93a7b8" font-size="13" font-family="Segoe UI, Helvetica, Arial, sans-serif">Decision support only — recommendations never execute grid actions. All grid data is synthetic.</text>
 </svg>
